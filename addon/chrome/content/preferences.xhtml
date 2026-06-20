@@ -1,0 +1,56 @@
+<vbox onload="ObsidianZotPrefsInit()">
+    <groupbox>
+        <vbox style="padding: 4px 0;">
+
+            <hbox align="center" style="margin-bottom: 2px;">
+                <label style="font-weight: bold; min-width: 140px;">Vault Path</label>
+                <html:input type="text" id="vault-path"
+                    preference="extensions.obsidian-zot.vaultPath"
+                    placeholder="/Users/you/Documents/MyVault"
+                    style="flex: 1;"/>
+            </hbox>
+            <hbox style="margin-bottom: 10px;">
+                <spacer style="min-width: 140px;"/>
+                <label style="font-size: 11px; color: #888;">Absolute path to your Obsidian vault folder</label>
+            </hbox>
+
+            <hbox align="center" style="margin-bottom: 2px;">
+                <label style="font-weight: bold; min-width: 140px;">Note Folder</label>
+                <html:input type="text" id="note-folder"
+                    preference="extensions.obsidian-zot.noteFolder"
+                    placeholder="Zotero"
+                    style="flex: 1;"/>
+            </hbox>
+            <hbox style="margin-bottom: 10px;">
+                <spacer style="min-width: 140px;"/>
+                <label style="font-size: 11px; color: #888;">Subfolder within vault (leave empty for vault root)</label>
+            </hbox>
+
+            <hbox align="center" style="margin-bottom: 2px;">
+                <label style="font-weight: bold; min-width: 140px;">Title Format</label>
+                <html:input type="text" id="title-format"
+                    preference="extensions.obsidian-zot.titleFormat"
+                    placeholder="{{title}}"
+                    style="flex: 1;"/>
+            </hbox>
+            <hbox style="margin-bottom: 10px;">
+                <spacer style="min-width: 140px;"/>
+                <label style="font-size: 11px; color: #888;">Variables: {{title}}, {{year}}, {{authors}}, {{key}}</label>
+            </hbox>
+
+            <checkbox native="true"
+                label="Include YAML frontmatter (title, authors, year, DOI, …)"
+                preference="extensions.obsidian-zot.includeMetadata"
+                style="margin-bottom: 14px;"/>
+
+            <label style="font-weight: bold; margin-bottom: 4px;">Note Template</label>
+            <html:textarea id="note-template"
+                style="width: 100%; height: 200px; font-family: monospace; font-size: 12px; resize: vertical;"/>
+            <label style="font-size: 11px; color: #888; margin-top: 4px;">
+                Custom Markdown template. Leave empty to use the default layout.
+                The {{notes}} variable preserves your hand-written notes across updates.
+            </label>
+
+        </vbox>
+    </groupbox>
+</vbox>
