@@ -1,12 +1,13 @@
 # Obsidian Zot
 
-A [Zotero 9](https://www.zotero.org/) plugin that automatically creates and updates [Obsidian](https://obsidian.md/) markdown notes whenever you add, modify, or annotate items in your Zotero library.
+A [Zotero 7+](https://www.zotero.org/) plugin that automatically creates and updates [Obsidian](https://obsidian.md/) markdown notes whenever you add, modify, or annotate items in your Zotero library.
 
 Note that this is a completely vibe-coded project built for personal use. It works, but expect some quirks and rough edges. If you want to contribute or have suggestions, open an issue or submit a PR!
 
 ## Features
 
 - **Auto-sync** — notes are created or updated the moment you add an item, edit its metadata, attach a PDF, or write annotations
+- **Citation aliases** — each note gets `Author (Year)` and `(Author, Year)` aliases in its YAML frontmatter
 - **Child notes** — Zotero notes (right-click → Add Note) appear in a dedicated section of the markdown file
 - **PDF highlights** — annotations are exported with their highlight color (as an emoji), page number, and any attached comment
 - **User content preserved** — sections you add in Obsidian (e.g. `# My Thoughts`) survive every sync; only Zotero-driven sections are refreshed
@@ -15,14 +16,18 @@ Note that this is a completely vibe-coded project built for personal use. It wor
 
 ## Requirements
 
-- Zotero 7 or 9
+- Zotero 7 or later (including Zotero 10)
 - An Obsidian vault accessible on the same machine
 
 ## Installation
 
-1. Download `obsidian-zot.xpi` from the [latest release](https://github.com/mmmaurer/obsidian-zot/releases/latest)
-2. In Zotero: **Tools → Add-ons → ⚙ → Install Add-on From File…**
-3. Select the downloaded `.xpi` file and restart Zotero
+1. Get the `obsidian-zot.xpi` file. When building from source it is at `build/obsidian-zot.xpi`.
+2. In Zotero, open **Tools → Plugins** (called **Tools → Add-ons** in older versions).
+3. Click the gear icon and choose **Install Add-on From File…**.
+4. Select the `.xpi` file itself — not the `build/addon` folder and not a source file.
+5. Restart Zotero.
+
+> **Note:** Double-clicking an `.xpi` in Finder does not install it, and an XPI for an older Zotero version will be rejected as incompatible. Always use the file from the latest build/release.
 
 ## Configuration
 
@@ -42,6 +47,7 @@ Each note is created from a Markdown template. The built-in default produces:
 ```markdown
 ---
 title: "The Paper Title"
+aliases: ["Smith and Doe (2024)", "(Smith and Doe, 2024)"]
 authors: ["Smith, John", "Doe, Jane"]
 year: 2024
 type: journalArticle
@@ -79,6 +85,7 @@ Use any of the following in a custom template:
 | Variable | Content |
 |---|---|
 | `{{title}}` | Item title |
+| `{{aliases}}` | Citation aliases as a YAML inline array (see below) |
 | `{{authors}}` | Authors as a semicolon-separated string |
 | `{{authorsArray}}` | Authors as a YAML inline array `["Last, First", …]` |
 | `{{firstAuthor}}` | Last name of the first author |
@@ -94,6 +101,18 @@ Use any of the following in a custom template:
 | `{{zoteroNotes}}` | Content of all child notes (Zotero → Add Note) |
 | `{{highlights}}` | PDF annotation highlights with color, page, and comments |
 | `{{notes}}` | Content you previously wrote below a `## Notes` heading — preserved across updates |
+
+### Citation aliases
+
+By default, the note's YAML frontmatter includes two Obsidian aliases so you can link citations in either narrative or parenthetical form:
+
+| Authors | Aliases |
+|---|---|
+| 1 | `Smith (2024)` and `(Smith, 2024)` |
+| 2 | `Smith and Doe (2024)` and `(Smith and Doe, 2024)` |
+| 3+ | `Smith et al. (2024)` and `(Smith et al., 2024)` |
+
+Only author names are used (last names for creators with separate first/last name fields). Aliases are omitted when the item has no author or no year. To customise where they appear, use `{{aliases}}` in your own template.
 
 ### Highlight colors
 

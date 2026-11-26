@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "Obsidian Zot",
-  "version": "0.1.0",
+  "version": "0.1.3",
   "description": "Automatically create Obsidian notes from Zotero items",
   "author": "Maximilian Maurer",
   "applications": {
@@ -9,7 +9,7 @@
       "id": "mmmaurer+obsidianzot@protonmail.com",
       "update_url": "https://github.com/mmmaurer/obsidian-zot/releases/download/release/update.json",
       "strict_min_version": "7.0",
-      "strict_max_version": "9.*"
+      "strict_max_version": "10.0.*"
     }
   }
 }

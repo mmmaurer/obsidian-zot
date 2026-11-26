@@ -3,6 +3,7 @@ import { sanitizeFilename, htmlToMarkdown, extractYear, yamlEscape } from "./uti
 
 export const DEFAULT_NOTE_TEMPLATE = `---
 title: "{{title}}"
+aliases: {{aliases}}
 authors: {{authorsArray}}
 year: {{year}}
 type: {{type}}
@@ -34,6 +35,7 @@ export interface ItemData {
   key: string;
   title: string;
   authors: string[];
+  aliases: string[];
   year: string;
   itemType: string;
   journal: string;
@@ -44,6 +46,41 @@ export interface ItemData {
   zoteroLink: string;
   notes: string;
   highlights: string;
+}
+
+/** Return the last name from a Zotero creator stored as "Last, First". */
+function getLastName(author: string): string {
+  return author.split(",")[0]?.trim() ?? "";
+}
+
+function getFirstAuthorLastName(authors: string[]): string {
+  return authors.length > 0 ? getLastName(authors[0]) : "";
+}
+
+/**
+ * Build the two Obsidian aliases used for in-text and parenthetical citations.
+ *
+ * 1 author:   "Smith (2024)"          / "(Smith, 2024)"
+ * 2 authors:  "Smith and Doe (2024)"  / "(Smith and Doe, 2024)"
+ * 3+ authors: "Smith et al. (2024)"   / "(Smith et al., 2024)"
+ */
+export function buildAliases(authors: string[], year: string): string[] {
+  if (!authors.length || !year) return [];
+
+  const first = getLastName(authors[0]);
+  if (!first) return [];
+
+  let authorPart: string;
+  if (authors.length === 1) {
+    authorPart = first;
+  } else if (authors.length === 2) {
+    const second = getLastName(authors[1]);
+    authorPart = second ? `${first} and ${second}` : first;
+  } else {
+    authorPart = `${first} et al.`;
+  }
+
+  return [`${authorPart} (${year})`, `(${authorPart}, ${year})`];
 }
 
 // ---------------------------------------------------------------------------
@@ -108,11 +145,14 @@ export async function extractItemData(item: Zotero.Item): Promise<ItemData> {
     }
   }
 
+  const year = extractYear(item.getField("date") as string | undefined);
+
   return {
     key: item.key,
     title: (item.getField("title") as string) || "Untitled",
     authors,
-    year: extractYear(item.getField("date") as string | undefined),
+    aliases: buildAliases(authors, year),
+    year,
     itemType: item.itemType ?? "unknown",
     journal: (item.getField("publicationTitle") as string) || "",
     publisher: (item.getField("publisher") as string) || "",
@@ -131,7 +171,7 @@ export async function extractItemData(item: Zotero.Item): Promise<ItemData> {
 
 export function buildFileName(data: ItemData): string {
   const format = Settings.titleFormat || "{{title}}";
-  const firstAuthorLastName = data.authors[0]?.split(",")[0]?.trim() ?? "";
+  const firstAuthorLastName = getFirstAuthorLastName(data.authors);
   const name = format
     .replace("{{title}}", data.title)
     .replace("{{year}}", data.year)
@@ -156,14 +196,19 @@ export function buildNoteContent(data: ItemData, existingContent?: string): stri
 
 /** Substitute all {{variable}} tokens in a user-supplied template. */
 function applyTemplate(template: string, data: ItemData, userNotes: string): string {
-  const firstAuthorLastName = data.authors[0]?.split(",")[0]?.trim() ?? "";
+  const firstAuthorLastName = getFirstAuthorLastName(data.authors);
   // {{authorsArray}} produces a YAML-safe inline array: ["Last, First", ...]
   const authorsArray =
     data.authors.length > 0
       ? `[${data.authors.map((a) => `"${yamlEscape(a)}"`).join(", ")}]`
       : "[]";
+  const aliases =
+    data.aliases.length > 0
+      ? `[${data.aliases.map((a) => `"${yamlEscape(a)}"`).join(", ")}]`
+      : "[]";
   return template
     .replace(/\{\{title\}\}/g, data.title)
+    .replace(/\{\{aliases\}\}/g, aliases)
     .replace(/\{\{authors\}\}/g, data.authors.join("; "))
     .replace(/\{\{authorsArray\}\}/g, authorsArray)
     .replace(/\{\{firstAuthor\}\}/g, firstAuthorLastName)
